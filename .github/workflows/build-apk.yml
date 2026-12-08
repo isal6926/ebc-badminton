@@ -24,11 +24,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Dependencies & Add Android Platform
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Add Android Platform
+        run: npx cap add android
+
+      - name: Generate App Icons
         run: |
-          npm install
-          npx cap add android
-          npx cap sync android
+          mkdir -p resources
+          cp assets/icon-only.png resources/icon-only.png
+          npx @capacitor/assets generate --android --iconOnly
+
+      - name: Sync Android Platform
+        run: npx cap sync android
 
       - name: Build Debug APK
         run: |
