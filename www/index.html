@@ -25,16 +25,16 @@
     </button>
   </header>
 
-  <!-- Navigasi Tab -->
-  <nav class="bg-white shadow-sm grid grid-cols-3 text-center text-sm sticky top-[68px] z-10">
+  <!-- Navigasi 4 Tab -->
+  <nav class="bg-white shadow-sm grid grid-cols-4 text-center text-xs sm:text-sm sticky top-[68px] z-10">
     <button onclick="switchTab('match')" id="tab-match" class="py-3 tab-active">Main (2v2)</button>
-    <button onclick="switchTab('laporan')" id="tab-laporan" class="py-3 text-slate-500">Laporan & WA</button>
+    <button onclick="switchTab('laporan')" id="tab-laporan" class="py-3 text-slate-500">Laporan</button>
     <button onclick="switchTab('pemain')" id="tab-pemain" class="py-3 text-slate-500">Pemain (<span id="countPemain">0</span>)</button>
+    <button onclick="switchTab('bayar')" id="tab-bayar" class="py-3 text-slate-500 font-semibold">💰 Bayar</button>
   </nav>
 
   <!-- TAB 1: PERTANDINGAN (2 vs 2) -->
   <main id="view-match" class="p-4 space-y-4">
-    <!-- Form Buat Match -->
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
       <h2 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Buat Pertandingan Baru</h2>
       
@@ -63,17 +63,15 @@
       </button>
     </div>
 
-    <!-- Daftar Pertandingan Aktif & Selesai -->
     <div id="listMatch" class="space-y-3"></div>
   </main>
 
-  <!-- TAB 2: LAPORAN HARIAN & KIRIM WA -->
+  <!-- TAB 2: LAPORAN PERTANDINGAN & KIRIM WA -->
   <main id="view-laporan" class="p-4 space-y-4 hidden">
-    <button onclick="shareLaporanWA()" id="btnShare" class="w-full bg-green-600 active:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-base">
-      <span>📤 Kirim Laporan ke WhatsApp (Gambar)</span>
+    <button onclick="shareImageWA('areaLaporan', 'btnShareMatch', 'Laporan Pertandingan EBC')" id="btnShareMatch" class="w-full bg-green-600 active:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base">
+      <span>📤 Kirim Laporan Match ke WA (Gambar)</span>
     </button>
 
-    <!-- Area yang akan diubah menjadi gambar -->
     <div id="areaLaporan" class="bg-white p-4 rounded-xl shadow border border-slate-200 space-y-3">
       <div class="border-b-2 border-emerald-600 pb-2 flex justify-between items-center">
         <div>
@@ -83,7 +81,6 @@
         <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded whitespace-nowrap" id="totalMatchBadge">0 Match</span>
       </div>
 
-      <!-- Tabel Laporan -->
       <div class="overflow-hidden rounded-lg border border-slate-300">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -115,23 +112,158 @@
     <div id="listPemain" class="bg-white rounded-xl shadow-sm border border-slate-200 divide-y divide-slate-100"></div>
   </main>
 
+  <!-- TAB 4: DETAIL PEMBAYARAN & REKAP KEUANGAN -->
+  <main id="view-bayar" class="p-4 space-y-4 hidden">
+    
+    <!-- Pengaturan Shuttlecock & Biaya Operasional -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <h2 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Pengeluaran & Shuttlecock Hari Ini</h2>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-slate-500 font-semibold mb-1">Jumlah Shuttlecock (Slop/Biji)</label>
+          <input type="number" id="inputKokQty" min="0" value="0" onchange="updateKeuanganConfig()" class="w-full p-2 border border-slate-300 rounded-lg font-bold text-sm" />
+        </div>
+        <div>
+          <label class="block text-slate-500 font-semibold mb-1">Harga per Shuttlecock (Rp)</label>
+          <input type="number" id="inputKokHarga" min="0" step="500" value="15000" onchange="updateKeuanganConfig()" class="w-full p-2 border border-slate-300 rounded-lg font-bold text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-slate-500 font-semibold text-xs mb-1">Biaya Lapangan / Lain-lain (Rp)</label>
+        <input type="number" id="inputBiayaLapangan" min="0" step="5000" value="0" onchange="updateKeuanganConfig()" class="w-full p-2 border border-slate-300 rounded-lg font-bold text-sm" />
+      </div>
+    </div>
+
+    <!-- Daftar Pemain yang Bermain Hari Ini -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Daftar Bayar Pemain Main</h2>
+        <span class="text-xs text-slate-500" id="countPemainMain">0 Pemain</span>
+      </div>
+      <div id="listBayarPemain" class="divide-y divide-slate-200"></div>
+    </div>
+
+    <!-- Tombol Share Laporan Keuangan -->
+    <button onclick="shareImageWA('areaLaporanKeuangan', 'btnShareKeuangan', 'Rekap Keuangan EBC')" id="btnShareKeuangan" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base">
+      <span>📤 Kirim Rekap Keuangan ke WA (Gambar)</span>
+    </button>
+
+    <!-- Area Gambar Rekap Keuangan -->
+    <div id="areaLaporanKeuangan" class="bg-white p-4 rounded-xl shadow border border-slate-200 space-y-3">
+      <div class="border-b-2 border-emerald-600 pb-2 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-black text-emerald-800 leading-tight">REKAP KEUANGAN EBC</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="financeDate"></p>
+        </div>
+        <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded" id="financePlayerCount">0 Pemain</span>
+      </div>
+
+      <!-- Tabel Rincian Bayar Pemain -->
+      <div class="overflow-hidden rounded-lg border border-slate-300">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-emerald-700 text-white">
+              <th class="py-2 px-2 font-bold border-r border-emerald-600">Nama Pemain</th>
+              <th class="py-2 px-2 font-bold border-r border-emerald-600 text-center">Main</th>
+              <th class="py-2 px-2 font-bold border-r border-emerald-600 text-right">Bayar</th>
+              <th class="py-2 px-2 font-bold text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="financeTableBody" class="divide-y divide-slate-300 bg-white"></tbody>
+        </table>
+      </div>
+
+      <!-- Ringkasan Shuttlecock & Kas -->
+      <div class="bg-slate-50 p-3 rounded-lg border border-slate-300 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-600">Pemakaian Shuttlecock (<span id="repKokQty">0</span> x <span id="repKokHarga">Rp 0</span>):</span>
+          <span class="font-bold text-slate-800" id="repTotalKok">Rp 0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-600">Biaya Lapangan / Lainnya:</span>
+          <span class="font-bold text-slate-800" id="repBiayaLap">Rp 0</span>
+        </div>
+        <div class="flex justify-between border-t border-slate-300 pt-1.5">
+          <span class="font-bold text-slate-700">Total Biaya Operasional:</span>
+          <span class="font-extrabold text-slate-900" id="repTotalBiaya">Rp 0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-bold text-emerald-700">Total Uang Masuk (Terkumpul):</span>
+          <span class="font-extrabold text-emerald-700" id="repUangMasuk">Rp 0</span>
+        </div>
+        <div class="flex justify-between border-t-2 border-slate-300 pt-1.5 text-sm" id="rowSelisihUang">
+          <span class="font-black" id="labelSelisihUang">Kekurangan Uang:</span>
+          <span class="font-black" id="repSelisihUang">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="pt-1 flex justify-between text-[10px] text-slate-500">
+        <span>Dicatat otomatis via Aplikasi EBC</span>
+        <span class="font-semibold text-emerald-700">EBC Badminton Club</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Input Nominal Bayar -->
+  <div id="modalBayar" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-base text-slate-800">Input Pembayaran: <span id="modalNamaPemain" class="text-emerald-700"></span></h3>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal Bayar (Rp)</label>
+        <input type="number" id="modalNominalInput" placeholder="Contoh: 20000" class="w-full p-3 border-2 border-emerald-500 rounded-xl text-lg font-bold focus:outline-none" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setQuickNominal(15000)" class="flex-1 bg-slate-100 py-1.5 rounded text-xs font-bold">15.000</button>
+        <button onclick="setQuickNominal(20000)" class="flex-1 bg-slate-100 py-1.5 rounded text-xs font-bold">20.000</button>
+        <button onclick="setQuickNominal(25000)" class="flex-1 bg-slate-100 py-1.5 rounded text-xs font-bold">25.000</button>
+        <button onclick="setQuickNominal(30000)" class="flex-1 bg-slate-100 py-1.5 rounded text-xs font-bold">30.000</button>
+      </div>
+      <label class="flex items-center gap-2 text-sm font-bold text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200 cursor-pointer">
+        <input type="checkbox" id="modalCeklisLunas" class="w-5 h-5 accent-emerald-600" />
+        <span>Tandai Sudah Lunas</span>
+      </label>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="tutupModalBayar()" class="py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600 text-sm">Batal</button>
+        <button onclick="simpanModalBayar()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Inisialisasi Data
     let players = JSON.parse(localStorage.getItem('ebc_players')) || ['Budi', 'Andi', 'Rudi', 'Dedi', 'Eko', 'Fajar'];
     let matches = JSON.parse(localStorage.getItem('ebc_matches')) || [];
+    // Menyimpan detail pembayaran per pemain: { "Budi": { amount: 20000, paid: true } }
+    let payments = JSON.parse(localStorage.getItem('ebc_payments')) || {};
+    let financeConfig = JSON.parse(localStorage.getItem('ebc_finance_config')) || { kokQty: 0, kokHarga: 15000, biayaLapangan: 0 };
+
+    let currentEditingPlayer = null;
 
     const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('headerDate').innerText = todayStr;
     document.getElementById('reportDate').innerText = todayStr;
+    document.getElementById('financeDate').innerText = todayStr;
+
+    // Load nilai awal config keuangan
+    document.getElementById('inputKokQty').value = financeConfig.kokQty;
+    document.getElementById('inputKokHarga').value = financeConfig.kokHarga;
+    document.getElementById('inputBiayaLapangan').value = financeConfig.biayaLapangan;
+
+    function formatRupiah(angka) {
+      return 'Rp ' + (Number(angka) || 0).toLocaleString('id-ID');
+    }
 
     function saveData() {
       localStorage.setItem('ebc_players', JSON.stringify(players));
       localStorage.setItem('ebc_matches', JSON.stringify(matches));
+      localStorage.setItem('ebc_payments', JSON.stringify(payments));
+      localStorage.setItem('ebc_finance_config', JSON.stringify(financeConfig));
       renderAll();
     }
 
     function switchTab(tab) {
-      ['match', 'laporan', 'pemain'].forEach(t => {
+      ['match', 'laporan', 'pemain', 'bayar'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         document.getElementById(`tab-${t}`).classList.remove('tab-active');
         document.getElementById(`tab-${t}`).classList.add('text-slate-500');
@@ -140,6 +272,7 @@
       document.getElementById(`tab-${tab}`).classList.add('tab-active');
       document.getElementById(`tab-${tab}`).classList.remove('text-slate-500');
       if (tab === 'laporan') renderLaporan();
+      if (tab === 'bayar') renderBayar();
     }
 
     // Manajemen Pemain
@@ -172,17 +305,24 @@
       if (selected.includes('')) return alert('Pilih semua 4 pemain terlebih dahulu!');
       if (new Set(selected).size !== 4) return alert('Pemain tidak boleh ganda dalam 1 pertandingan!');
 
+      // Pastikan data payment pemain terinisialisasi jika belum ada
+      selected.forEach(name => {
+        if (!payments[name]) {
+          payments[name] = { amount: 0, paid: false };
+        }
+      });
+
       matches.unshift({
         id: Date.now(),
         teamX: [
-          { name: x1, paid: false },
-          { name: x2, paid: false }
+          { name: x1, paid: payments[x1].paid },
+          { name: x2, paid: payments[x2].paid }
         ],
         teamY: [
-          { name: y1, paid: false },
-          { name: y2, paid: false }
+          { name: y1, paid: payments[y1].paid },
+          { name: y2, paid: payments[y2].paid }
         ],
-        winner: null // 'X' (Team 1) atau 'Y' (Team 2)
+        winner: null
       });
       saveData();
     }
@@ -190,9 +330,23 @@
     function togglePaid(matchId, team, index) {
       const m = matches.find(item => item.id === matchId);
       if (m) {
-        m[team][index].paid = !m[team][index].paid;
+        const playerName = m[team][index].name;
+        const newStatus = !m[team][index].paid;
+        m[team][index].paid = newStatus;
+        
+        // Sinkronkan juga ke data payments global
+        if (!payments[playerName]) payments[playerName] = { amount: 0, paid: false };
+        payments[playerName].paid = newStatus;
+        syncPlayerPaidStatus(playerName, newStatus);
         saveData();
       }
+    }
+
+    function syncPlayerPaidStatus(playerName, isPaid) {
+      matches.forEach(m => {
+        m.teamX.forEach(p => { if (p.name === playerName) p.paid = isPaid; });
+        m.teamY.forEach(p => { if (p.name === playerName) p.paid = isPaid; });
+      });
     }
 
     function setWinner(matchId, winningTeam) {
@@ -211,17 +365,82 @@
     }
 
     function resetHariIni() {
-      if (confirm('Hapus semua catatan pertandingan hari ini? (Daftar pemain tetap tersimpan)')) {
+      if (confirm('Hapus semua catatan pertandingan & keuangan hari ini? (Daftar master pemain tetap tersimpan)')) {
         matches = [];
+        payments = {};
+        financeConfig.kokQty = 0;
+        financeConfig.biayaLapangan = 0;
+        document.getElementById('inputKokQty').value = 0;
+        document.getElementById('inputBiayaLapangan').value = 0;
         saveData();
       }
     }
 
-    // Render Tampilan
+    // Fungsi Menu Bayar & Keuangan
+    function getActivePlayersStats() {
+      const stats = {};
+      matches.forEach(m => {
+        [...m.teamX, ...m.teamY].forEach(p => {
+          if (!stats[p.name]) {
+            stats[p.name] = { name: p.name, playCount: 0 };
+          }
+          stats[p.name].playCount += 1;
+          if (!payments[p.name]) {
+            payments[p.name] = { amount: 0, paid: p.paid || false };
+          }
+        });
+      });
+      return Object.values(stats).sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function updateKeuanganConfig() {
+      financeConfig.kokQty = Number(document.getElementById('inputKokQty').value) || 0;
+      financeConfig.kokHarga = Number(document.getElementById('inputKokHarga').value) || 0;
+      financeConfig.biayaLapangan = Number(document.getElementById('inputBiayaLapangan').value) || 0;
+      saveData();
+    }
+
+    function bukaModalBayar(playerName) {
+      currentEditingPlayer = playerName;
+      const data = payments[playerName] || { amount: 0, paid: false };
+      document.getElementById('modalNamaPemain').innerText = playerName;
+      document.getElementById('modalNominalInput').value = data.amount || '';
+      document.getElementById('modalCeklisLunas').checked = data.paid;
+      document.getElementById('modalBayar').classList.remove('hidden');
+    }
+
+    function tutupModalBayar() {
+      document.getElementById('modalBayar').classList.add('hidden');
+      currentEditingPlayer = null;
+    }
+
+    function setQuickNominal(val) {
+      document.getElementById('modalNominalInput').value = val;
+      document.getElementById('modalCeklisLunas').checked = true;
+    }
+
+    function simpanModalBayar() {
+      if (!currentEditingPlayer) return;
+      const amount = Number(document.getElementById('modalNominalInput').value) || 0;
+      const paid = document.getElementById('modalCeklisLunas').checked;
+      
+      payments[currentEditingPlayer] = { amount, paid };
+      syncPlayerPaidStatus(currentEditingPlayer, paid);
+      tutupModalBayar();
+      saveData();
+    }
+
+    function toggleLunasDirect(playerName) {
+      if (!payments[playerName]) payments[playerName] = { amount: 0, paid: false };
+      payments[playerName].paid = !payments[playerName].paid;
+      syncPlayerPaidStatus(playerName, payments[playerName].paid);
+      saveData();
+    }
+
+    // Render Semua Tampilan
     function renderAll() {
       document.getElementById('countPemain').innerText = players.length;
 
-      // Dropdown Pilihan Pemain
       const options = `<option value="">-- Pilih Pemain --</option>` + players.map(p => `<option value="${p}">${p}</option>`).join('');
       document.querySelectorAll('.player-select').forEach(sel => {
         const currentVal = sel.value;
@@ -229,7 +448,6 @@
         sel.value = currentVal;
       });
 
-      // List Pemain
       document.getElementById('listPemain').innerHTML = players.map(p => `
         <div class="p-3 flex justify-between items-center">
           <span class="font-medium">${p}</span>
@@ -237,7 +455,6 @@
         </div>
       `).join('');
 
-      // List Match Aktif
       const listMatchEl = document.getElementById('listMatch');
       if (matches.length === 0) {
         listMatchEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">Belum ada pertandingan hari ini.</div>`;
@@ -298,6 +515,7 @@
         }).join('');
       }
       renderLaporan();
+      renderBayar();
     }
 
     function renderLaporan() {
@@ -309,7 +527,6 @@
         return;
       }
 
-      // Urutkan dari Match #1 ke terakhir
       const orderedMatches = [...matches].reverse();
       tbody.innerHTML = orderedMatches.map((m, idx) => {
         const icon1 = m.winner === 'X' ? '✅' : (m.winner === 'Y' ? '❌' : '⏳');
@@ -322,21 +539,16 @@
 
         return `
         <tr class="${rowBg}">
-          <!-- Kolom Team 1 -->
           <td class="p-2 border-r border-slate-200">
             <div class="text-[10px] font-bold text-slate-400 mb-0.5">#${idx + 1} ${icon1}</div>
             <div class="font-semibold text-slate-800 leading-snug">${m.teamX[0].name}</div>
             <div class="font-semibold text-slate-800 leading-snug">${m.teamX[1].name}</div>
           </td>
-
-          <!-- Kolom Team 2 -->
           <td class="p-2 border-r border-slate-200">
             <div class="text-[10px] font-bold text-slate-400 mb-0.5">VS ${icon2}</div>
             <div class="font-semibold text-slate-800 leading-snug">${m.teamY[0].name}</div>
             <div class="font-semibold text-slate-800 leading-snug">${m.teamY[1].name}</div>
           </td>
-
-          <!-- Kolom Lunas -->
           <td class="p-2 text-[11px] leading-snug">
             <div class="border-b border-slate-200 pb-1 mb-1">
               <div class="flex justify-between gap-1"><span class="text-slate-500">T1:</span> ${formatStatus(m.teamX[0].paid)}</div>
@@ -351,10 +563,92 @@
       }).join('');
     }
 
+    function renderBayar() {
+      const activePlayers = getActivePlayersStats();
+      document.getElementById('countPemainMain').innerText = `${activePlayers.length} Pemain`;
+      document.getElementById('financePlayerCount').innerText = `${activePlayers.length} Pemain`;
+
+      const listEl = document.getElementById('listBayarPemain');
+      const financeTbody = document.getElementById('financeTableBody');
+
+      if (activePlayers.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Belum ada pemain yang bermain di match hari ini.</div>`;
+        financeTbody.innerHTML = `<tr><td colspan="4" class="text-center text-slate-400 py-4">Belum ada data pemain main.</td></tr>`;
+      } else {
+        // Render daftar input bayar di menu Bayar
+        listEl.innerHTML = activePlayers.map(p => {
+          const payData = payments[p.name] || { amount: 0, paid: false };
+          return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-800">${p.name}</div>
+              <div class="text-xs text-slate-500">Main ${p.playCount}x &bull; <span class="font-semibold text-emerald-700">${formatRupiah(payData.amount)}</span></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="bukaModalBayar('${p.name}')" class="bg-blue-600 active:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                Bayar
+              </button>
+              <label class="flex items-center gap-1 text-xs font-bold cursor-pointer px-2 py-1.5 rounded-lg border ${payData.paid ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'bg-slate-50 border-slate-300 text-slate-500'}">
+                <input type="checkbox" ${payData.paid ? 'checked' : ''} onchange="toggleLunasDirect('${p.name}')" class="w-4 h-4 accent-emerald-600">
+                <span>${payData.paid ? 'Lunas' : 'Belum'}</span>
+              </label>
+            </div>
+          </div>`;
+        }).join('');
+
+        // Render tabel gambar rekap keuangan
+        financeTbody.innerHTML = activePlayers.map((p, idx) => {
+          const payData = payments[p.name] || { amount: 0, paid: false };
+          const rowBg = idx % 2 === 1 ? 'bg-slate-50' : 'bg-white';
+          return `
+          <tr class="${rowBg}">
+            <td class="p-2 border-r border-slate-200 font-semibold text-slate-800">${p.name}</td>
+            <td class="p-2 border-r border-slate-200 text-center text-slate-600">${p.playCount}x</td>
+            <td class="p-2 border-r border-slate-200 text-right font-semibold text-slate-800">${formatRupiah(payData.amount)}</td>
+            <td class="p-2 text-center font-bold ${payData.paid ? 'text-emerald-700' : 'text-rose-500'}">
+              ${payData.paid ? 'lunas' : 'belum'}
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Hitung Ringkasan Keuangan
+      let totalUangMasuk = 0;
+      activePlayers.forEach(p => {
+        totalUangMasuk += (payments[p.name]?.amount || 0);
+      });
+
+      const totalKok = financeConfig.kokQty * financeConfig.kokHarga;
+      const totalBiaya = totalKok + financeConfig.biayaLapangan;
+      const selisih = totalUangMasuk - totalBiaya;
+
+      document.getElementById('repKokQty').innerText = financeConfig.kokQty;
+      document.getElementById('repKokHarga').innerText = formatRupiah(financeConfig.kokHarga);
+      document.getElementById('repTotalKok').innerText = formatRupiah(totalKok);
+      document.getElementById('repBiayaLap').innerText = formatRupiah(financeConfig.biayaLapangan);
+      document.getElementById('repTotalBiaya').innerText = formatRupiah(totalBiaya);
+      document.getElementById('repUangMasuk').innerText = formatRupiah(totalUangMasuk);
+
+      const labelSelisih = document.getElementById('labelSelisihUang');
+      const repSelisih = document.getElementById('repSelisihUang');
+      const rowSelisih = document.getElementById('rowSelisihUang');
+
+      if (selisih < 0) {
+        labelSelisih.innerText = 'Kekurangan Uang:';
+        repSelisih.innerText = formatRupiah(Math.abs(selisih));
+        rowSelisih.className = 'flex justify-between border-t-2 border-slate-300 pt-1.5 text-sm text-rose-600';
+      } else {
+        labelSelisih.innerText = 'Lebih / Sisa Kas:';
+        repSelisih.innerText = formatRupiah(selisih);
+        rowSelisih.className = 'flex justify-between border-t-2 border-slate-300 pt-1.5 text-sm text-emerald-700';
+      }
+    }
+
     // Export Laporan ke Gambar & Share ke WA
-    async function shareLaporanWA() {
-      const btn = document.getElementById('btnShare');
-      const target = document.getElementById('areaLaporan');
+    async function shareImageWA(elementId, btnId, titleText) {
+      const btn = document.getElementById(btnId);
+      const originalHtml = btn.innerHTML;
+      const target = document.getElementById(elementId);
       btn.innerText = '⏳ Menyiapkan Gambar...';
       btn.disabled = true;
 
@@ -364,7 +658,7 @@
 
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
           const { Filesystem, Share } = window.Capacitor.Plugins;
-          const fileName = `Laporan_EBC_${Date.now()}.png`;
+          const fileName = `EBC_${Date.now()}.png`;
           const base64Data = dataUrl.split(',')[1];
 
           const savedFile = await Filesystem.writeFile({
@@ -374,10 +668,10 @@
           });
 
           await Share.share({
-            title: 'Laporan Pertandingan EBC',
-            text: `Laporan Harian EBC - ${todayStr}`,
+            title: titleText,
+            text: `${titleText} - ${todayStr}`,
             url: savedFile.uri,
-            dialogTitle: 'Kirim Laporan ke WhatsApp'
+            dialogTitle: 'Kirim ke WhatsApp'
           });
         } else {
           canvas.toBlob(async (blob) => {
@@ -385,8 +679,8 @@
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
               await navigator.share({
                 files: [file],
-                title: 'Laporan Pertandingan EBC',
-                text: `Laporan Harian EBC - ${todayStr}`
+                title: titleText,
+                text: `${titleText} - ${todayStr}`
               });
             } else {
               const link = document.createElement('a');
@@ -399,7 +693,7 @@
       } catch (err) {
         alert('Gagal membagikan gambar: ' + err.message);
       } finally {
-        btn.innerHTML = '<span>📤 Kirim Laporan ke WhatsApp (Gambar)</span>';
+        btn.innerHTML = originalHtml;
         btn.disabled = false;
       }
     }
