@@ -32,6 +32,8 @@ jobs:
 
       - name: Replace Android Launcher Icons Directly
         run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
           FIRST_IMG=$(ls assets/* | head -n 1)
           echo "Menggunakan gambar: $FIRST_IMG"
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
