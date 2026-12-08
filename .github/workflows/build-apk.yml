@@ -30,13 +30,18 @@ jobs:
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Generate App Icons
+      - name: Replace Android Launcher Icons Directly
         run: |
-          mkdir -p resources
           FIRST_IMG=$(ls assets/* | head -n 1)
-          cp "$FIRST_IMG" resources/icon.png
-          cp "$FIRST_IMG" resources/icon-only.png
-          npx @capacitor/assets generate --android
+          echo "Menggunakan gambar: $FIRST_IMG"
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in android/app/src/main/res/mipmap-*; do
+            if [ -d "$dir" ]; then
+              convert "$FIRST_IMG" -resize 192x192 "$dir/ic_launcher.png"
+              convert "$FIRST_IMG" -resize 192x192 "$dir/ic_launcher_round.png"
+              convert "$FIRST_IMG" -resize 192x192 "$dir/ic_launcher_foreground.png"
+            fi
+          done
 
       - name: Sync Android Platform
         run: npx cap sync android
