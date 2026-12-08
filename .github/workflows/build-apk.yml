@@ -33,7 +33,9 @@ jobs:
       - name: Generate App Icons
         run: |
           mkdir -p resources
-          cp assets/* resources/ 2>/dev/null || true
+          FIRST_IMG=$(ls assets/* | head -n 1)
+          cp "$FIRST_IMG" resources/icon.png
+          cp "$FIRST_IMG" resources/icon-only.png
           npx @capacitor/assets generate --android
 
       - name: Sync Android Platform
