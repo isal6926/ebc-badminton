@@ -1,1 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EBC - Badminton Club</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
+    .tab-active { border-bottom: 3px solid #10b981; color: #065f46; font-weight: 700; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-20">
 
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white p-4 shadow-md sticky top-0 z-20 flex justify-between items-center">
+    <div>
+      <h1 class="text-xl font-extrabold tracking-wide">🏸 EBC BADMINTON</h1>
+      <p class="text-xs text-emerald-100" id="headerDate"></p>
+    </div>
+    <button onclick="resetHariIni()" class="text-xs bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-lg border border-emerald-500">
+      Reset Harian
+    </button>
+  </header>
+
+  <!-- Navigasi Tab -->
+  <nav class="bg-white shadow-sm grid grid-cols-3 text-center text-sm sticky top-[68px] z-10">
+    <button onclick="switchTab('match')" id="tab-match" class="py-3 tab-active">Main (2v2)</button>
+    <button onclick="switchTab('laporan')" id="tab-laporan" class="py-3 text-slate-500">Laporan & WA</button>
+    <button onclick="switchTab('pemain')" id="tab-pemain" class="py-3 text-slate-500">Pemain (<span id="countPemain">0</span>)</button>
+  </nav>
+
+  <!-- TAB 1: PERTANDINGAN (2 vs 2) -->
+  <main id="view-match" class="p-4 space-y-4">
+    <!-- Form Buat Match -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <h2 class="font-bold text-slate-700 text-sm uppercase tracking-wider">Buat Pertandingan Baru</h2>
+      
+      <!-- TIM X -->
+      <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 space-y-2">
+        <div class="text-xs font-bold text-blue-800">TIM X</div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="x1" class="player-select w-full p-2 text-sm bg-white border border-blue-300 rounded-lg"></select>
+          <select id="x2" class="player-select w-full p-2 text-sm bg-white border border-blue-300 rounded-lg"></select>
+        </div>
+      </div>
+
+      <div class="text-center font-black text-slate-400 text-xs">VS</div>
+
+      <!-- TIM Y -->
+      <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 space-y-2">
+        <div class="text-xs font-bold text-amber-800">TIM Y</div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="y1" class="player-select w-full p-2 text-sm bg-white border border-amber-300 rounded-lg"></select>
+          <select id="y2" class="player-select w-full p-2 text-sm bg-white border border-amber-300 rounded-lg"></select>
+        </div>
+      </div>
+
+      <button onclick="tambahMatch()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow">
+        + Mulai Pertandingan
+      </button>
+    </div>
+
+    <!-- Daftar Pertandingan Aktif & Selesai -->
+    <div id="listMatch" class="space-y-3"></div>
+  </main>
+
+  <!-- TAB 2: LAPORAN HARIAN & KIRIM WA -->
+  <main id="view-laporan" class="p-4 space-y-4 hidden">
+    <button onclick="shareLaporanWA()" id="btnShare" class="w-full bg-green-600 active:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-base">
+      <span>📤 Kirim Laporan ke WhatsApp (Gambar)</span>
+    </button>
+
+    <!-- Area yang akan diubah menjadi gambar -->
+    <div id="areaLaporan" class="bg-white p-4 rounded-xl shadow border border-slate-200 space-y-3">
+      <div class="border-b-2 border-emerald-600 pb-2 flex justify-between items-end">
+        <div>
+          <h2 class="text-lg font-black text-emerald-800">LAPORAN PERTANDINGAN EBC</h2>
+          <p class="text-xs text-slate-500" id="reportDate"></p>
+        </div>
+        <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-1 rounded" id="totalMatchBadge">0 Match</span>
+      </div>
+
+      <div id="reportList" class="space-y-2.5 text-sm"></div>
+
+      <div class="pt-2 border-t border-slate-200 flex justify-between text-[11px] text-slate-500">
+        <span>✅ Menang &nbsp;|&nbsp; ❌ Kalah</span>
+        <span class="font-semibold text-emerald-700">Badge Hijau = Lunas Bayar</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: MASTER PEMAIN -->
+  <main id="view-pemain" class="p-4 space-y-4 hidden">
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex gap-2">
+      <input type="text" id="inputNamaPemain" placeholder="Ketik nama pemain baru..." class="flex-1 p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500" />
+      <button onclick="tambahPemain()" class="bg-emerald-600 text-white font-bold px-4 rounded-lg text-sm">Tambah</button>
+    </div>
+
+    <div id="listPemain" class="bg-white rounded-xl shadow-sm border border-slate-200 divide-y divide-slate-100"></div>
+  </main>
+
+  <script>
+    // Inisialisasi Data
+    let players = JSON.parse(localStorage.getItem('ebc_players')) || ['Budi', 'Andi', 'Rudi', 'Dedi', 'Eko', 'Fajar'];
+    let matches = JSON.parse(localStorage.getItem('ebc_matches')) || [];
+
+    const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('headerDate').innerText = todayStr;
+    document.getElementById('reportDate').innerText = todayStr;
+
+    function saveData() {
+      localStorage.setItem('ebc_players', JSON.stringify(players));
+      localStorage.setItem('ebc_matches', JSON.stringify(matches));
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      ['match', 'laporan', 'pemain'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).classList.remove('tab-active');
+        document.getElementById(`tab-${t}`).classList.add('text-slate-500');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).classList.add('tab-active');
+      document.getElementById(`tab-${tab}`).classList.remove('text-slate-500');
+      if (tab === 'laporan') renderLaporan();
+    }
+
+    // Manajemen Pemain
+    function tambahPemain() {
+      const input = document.getElementById('inputNamaPemain');
+      const nama = input.value.trim();
+      if (!nama) return;
+      if (players.includes(nama)) return alert('Nama pemain sudah ada!');
+      players.push(nama);
+      players.sort();
+      input.value = '';
+      saveData();
+    }
+
+    function hapusPemain(nama) {
+      if (confirm(`Hapus pemain "${nama}" dari daftar?`)) {
+        players = players.filter(p => p !== nama);
+        saveData();
+      }
+    }
+
+    // Manajemen Pertandingan
+    function tambahMatch() {
+      const x1 = document.getElementById('x1').value;
+      const x2 = document.getElementById('x2').value;
+      const y1 = document.getElementById('y1').value;
+      const y2 = document.getElementById('y2').value;
+
+      const selected = [x1, x2, y1, y2];
+      if (selected.includes('')) return alert('Pilih semua 4 pemain terlebih dahulu!');
+      if (new Set(selected).size !== 4) return alert('Pemain tidak boleh ganda dalam 1 pertandingan!');
+
+      matches.unshift({
+        id: Date.now(),
+        teamX: [
+          { name: x1, paid: false },
+          { name: x2, paid: false }
+        ],
+        teamY: [
+          { name: y1, paid: false },
+          { name: y2, paid: false }
+        ],
+        winner: null // 'X' atau 'Y'
+      });
+      saveData();
+    }
+
+    function togglePaid(matchId, team, index) {
+      const m = matches.find(item => item.id === matchId);
+      if (m) {
+        m[team][index].paid = !m[team][index].paid;
+        saveData();
+      }
+    }
+
+    function setWinner(matchId, winningTeam) {
+      const m = matches.find(item => item.id === matchId);
+      if (m) {
+        m.winner = (m.winner === winningTeam) ? null : winningTeam;
+        saveData();
+      }
+    }
+
+    function hapusMatch(matchId) {
+      if (confirm('Hapus pertandingan ini?')) {
+        matches = matches.filter(m => m.id !== matchId);
+        saveData();
+      }
+    }
+
+    function resetHariIni() {
+      if (confirm('Hapus semua catatan pertandingan hari ini? (Daftar pemain tetap tersimpan)')) {
+        matches = [];
+        saveData();
+      }
+    }
+
+    // Render Tampilan
+    function renderAll() {
+      document.getElementById('countPemain').innerText = players.length;
+
+      // Dropdown Pilihan Pemain
+      const options = `<option value="">-- Pilih Pemain --</option>` + players.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.querySelectorAll('.player-select').forEach(sel => {
+        const currentVal = sel.value;
+        sel.innerHTML = options;
+        sel.value = currentVal;
+      });
+
+      // List Pemain
+      document.getElementById('listPemain').innerHTML = players.map(p => `
+        <div class="p-3 flex justify-between items-center">
+          <span class="font-medium">${p}</span>
+          <button onclick="hapusPemain('${p}')" class="text-xs text-red-500 px-2 py-1 rounded hover:bg-red-50">Hapus</button>
+        </div>
+      `).join('');
+
+      // List Match Aktif
+      const listMatchEl = document.getElementById('listMatch');
+      if (matches.length === 0) {
+        listMatchEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">Belum ada pertandingan hari ini.</div>`;
+      } else {
+        listMatchEl.innerHTML = matches.map((m, idx) => {
+          const matchNumber = matches.length - idx;
+          return `
+          <div class="bg-white p-3.5 rounded-xl shadow-sm border ${m.winner ? 'border-emerald-300' : 'border-slate-200'} space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+              <span class="text-xs font-bold text-slate-500">MATCH #${matchNumber}</span>
+              <button onclick="hapusMatch(${m.id})" class="text-xs text-red-400">Hapus</button>
+            </div>
+
+            <!-- Baris Tim X -->
+            <div class="p-2.5 rounded-lg ${m.winner === 'X' ? 'bg-emerald-50 border border-emerald-400' : (m.winner === 'Y' ? 'bg-red-50 border border-red-200' : 'bg-slate-50')}">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-extrabold text-blue-700">TIM X</span>
+                <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer bg-white px-2.5 py-1 rounded border shadow-sm">
+                  <input type="checkbox" ${m.winner === 'X' ? 'checked' : ''} onchange="setWinner(${m.id}, 'X')" class="w-4 h-4 accent-emerald-600">
+                  <span>${m.winner === 'X' ? '✅ MENANG' : (m.winner === 'Y' ? '❌ KALAH' : 'Ceklis Menang')}</span>
+                </label>
+              </div>
+              <div class="space-y-1.5">
+                ${m.teamX.map((p, i) => `
+                  <div class="flex justify-between items-center text-sm bg-white px-2.5 py-1.5 rounded border border-slate-200">
+                    <span class="font-semibold">${p.name}</span>
+                    <label class="flex items-center gap-1.5 text-xs cursor-pointer ${p.paid ? 'text-emerald-700 font-bold' : 'text-slate-500'}">
+                      <input type="checkbox" ${p.paid ? 'checked' : ''} onchange="togglePaid(${m.id}, 'teamX', ${i})" class="w-4 h-4 accent-emerald-600">
+                      <span>${p.paid ? 'LUNAS' : 'Bayar'}</span>
+                    </label>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Baris Tim Y -->
+            <div class="p-2.5 rounded-lg ${m.winner === 'Y' ? 'bg-emerald-50 border border-emerald-400' : (m.winner === 'X' ? 'bg-red-50 border border-red-200' : 'bg-slate-50')}">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-extrabold text-amber-700">TIM Y</span>
+                <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer bg-white px-2.5 py-1 rounded border shadow-sm">
+                  <input type="checkbox" ${m.winner === 'Y' ? 'checked' : ''} onchange="setWinner(${m.id}, 'Y')" class="w-4 h-4 accent-emerald-600">
+                  <span>${m.winner === 'Y' ? '✅ MENANG' : (m.winner === 'X' ? '❌ KALAH' : 'Ceklis Menang')}</span>
+                </label>
+              </div>
+              <div class="space-y-1.5">
+                ${m.teamY.map((p, i) => `
+                  <div class="flex justify-between items-center text-sm bg-white px-2.5 py-1.5 rounded border border-slate-200">
+                    <span class="font-semibold">${p.name}</span>
+                    <label class="flex items-center gap-1.5 text-xs cursor-pointer ${p.paid ? 'text-emerald-700 font-bold' : 'text-slate-500'}">
+                      <input type="checkbox" ${p.paid ? 'checked' : ''} onchange="togglePaid(${m.id}, 'teamY', ${i})" class="w-4 h-4 accent-emerald-600">
+                      <span>${p.paid ? 'LUNAS' : 'Bayar'}</span>
+                    </label>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      renderLaporan();
+    }
+
+    function renderLaporan() {
+      document.getElementById('totalMatchBadge').innerText = `${matches.length} Match`;
+      const reportList = document.getElementById('reportList');
+      
+      if (matches.length === 0) {
+        reportList.innerHTML = `<p class="text-center text-slate-400 py-4 text-xs">Belum ada data pertandingan.</p>`;
+        return;
+      }
+
+      // Urutkan dari Match #1 ke terakhir untuk laporan
+      const orderedMatches = [...matches].reverse();
+      reportList.innerHTML = orderedMatches.map((m, idx) => {
+        const iconX = m.winner === 'X' ? '✅' : (m.winner === 'Y' ? '❌' : '⏳');
+        const iconY = m.winner === 'Y' ? '✅' : (m.winner === 'X' ? '❌' : '⏳');
+
+        const renderPlayerBadge = (p) => `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-slate-800 truncate">${p.name}</span>
+            ${p.paid ? `<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded">LUNAS</span>` : `<span class="text-[10px] text-slate-400 border border-slate-300 px-1 rounded">Belum</span>`}
+          </div>
+        `;
+
+        return `
+        <div class="border border-slate-300 rounded-lg p-2.5 bg-slate-50">
+          <div class="text-[10px] font-bold text-slate-400 mb-1.5">MATCH #${idx + 1}</div>
+          <div class="grid grid-cols-11 items-center gap-1">
+            <!-- Tim X -->
+            <div class="col-span-5 bg-white p-2 rounded border ${m.winner === 'X' ? 'border-emerald-500' : 'border-slate-200'} space-y-1">
+              <div class="text-xs font-bold border-b pb-0.5 flex justify-between">
+                <span>TIM X</span> <span>${iconX}</span>
+              </div>
+              ${renderPlayerBadge(m.teamX[0])}
+              ${renderPlayerBadge(m.teamX[1])}
+            </div>
+
+            <div class="col-span-1 text-center font-black text-xs text-slate-400">VS</div>
+
+            <!-- Tim Y -->
+            <div class="col-span-5 bg-white p-2 rounded border ${m.winner === 'Y' ? 'border-emerald-500' : 'border-slate-200'} space-y-1">
+              <div class="text-xs font-bold border-b pb-0.5 flex justify-between">
+                <span>TIM Y</span> <span>${iconY}</span>
+              </div>
+              ${renderPlayerBadge(m.teamY[0])}
+              ${renderPlayerBadge(m.teamY[1])}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Export Laporan ke Gambar & Share ke WA
+    async function shareLaporanWA() {
+      const btn = document.getElementById('btnShare');
+      const target = document.getElementById('areaLaporan');
+      btn.innerText = '⏳ Menyiapkan Gambar...';
+      btn.disabled = true;
+
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
+        const dataUrl = canvas.toDataURL('image/png');
+
+        // Jika berjalan di Android APK (Capacitor Native Share)
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+          const { Filesystem, Share } = window.Capacitor.Plugins;
+          const fileName = `Laporan_EBC_${Date.now()}.png`;
+          const base64Data = dataUrl.split(',')[1];
+
+          const savedFile = await Filesystem.writeFile({
+            path: fileName,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+
+          await Share.share({
+            title: 'Laporan Pertandingan EBC',
+            text: `Laporan Harian EBC - ${todayStr}`,
+            url: savedFile.uri,
+            dialogTitle: 'Kirim Laporan ke WhatsApp'
+          });
+        } else {
+          // Fallback jika dibuka lewat Browser Web
+          canvas.toBlob(async (blob) => {
+            const file = new File([blob], 'Laporan_EBC.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: 'Laporan Pertandingan EBC',
+                text: `Laporan Harian EBC - ${todayStr}`
+              });
+            } else {
+              const link = document.createElement('a');
+              link.download = 'Laporan_EBC.png';
+              link.href = dataUrl;
+              link.click();
+            }
+          });
+        }
+      } catch (err) {
+        alert('Gagal membagikan gambar: ' + err.message);
+      } finally {
+        btn.innerHTML = '<span>📤 Kirim Laporan ke WhatsApp (Gambar)</span>';
+        btn.disabled = false;
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
