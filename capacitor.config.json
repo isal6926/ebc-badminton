@@ -1,1 +1,6 @@
-
+{
+  "appId": "com.ebc.badminton",
+  "appName": "EBC",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
